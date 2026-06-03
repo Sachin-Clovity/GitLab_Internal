@@ -1,0 +1,14 @@
+{
+  "name": "gitlab-jira-bidirectional-sync",
+  "version": "1.0.0",
+  "main": "index.js",
+  "license": "MIT",
+  "private": true,
+  "devDependencies": {
+    "eslint": "^8.56.0"
+  },
+  "dependencies": {
+    "@forge/api": "^4.0.0",
+    "@forge/resolver": "^1.8.0"
+  }
+}

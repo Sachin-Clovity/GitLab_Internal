@@ -1,0 +1,128 @@
+modules:
+  jira:globalPage:
+    - key: gitlab-connector-page
+      resource: main
+      resolver:
+        function: resolver
+      title: GitLab Connector
+
+  jira:issuePanel:
+    - key: gitlab-issue-panel
+      resource: main
+      resolver:
+        function: resolver
+      title: GitLab
+      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+
+  webtrigger:
+    - key: gitlab-webhook
+      function: gitlabWebhookHandler
+
+  trigger:
+    - key: on-jira-issue-created
+      function: IssueCreatedHandler
+      events:
+        - avi:jira:issue:created
+    - key: on-jira-issue-updated
+      function: IssueUpdatedHandler
+      events:
+        - avi:jira:issue:updated
+    - key: on-jira-comment-created
+      function: CommentCreatedHandler
+      events:
+        - avi:jira:issue:commentCreated
+    - key: on-jira-comment-updated
+      function: CommentUpdateHandler
+      events:
+        - avi:jira:issue:commentUpdated
+
+  scheduledTrigger:
+    - key: gitlab-poller
+      function: pollerHandler
+      interval: fiveMinute
+
+  function:
+    - key: resolver
+      handler: index.handler
+    - key: gitlabWebhookHandler
+      handler: webhook.handler
+    - key: IssueCreatedHandler
+      handler: jiraEvents.issueCreatedHandler
+    - key: IssueUpdatedHandler
+      handler: jiraEvents.issueUpdatedHandler
+    - key: CommentCreatedHandler
+      handler: jiraEvents.commentCreatedHandler
+    - key: CommentUpdateHandler
+      handler: jiraEvents.commentUpdatedHandler
+    - key: pollerHandler
+      handler: poller.handler
+
+resources:
+  - key: main
+    path: static/hello-world/build
+
+remotes:
+  - key: gitlab-api
+    baseUrl: https://gitlab.com
+
+providers:
+  auth:
+    - key: gitlab-oauth
+      name: GitLab
+      type: oauth2
+      scopes:
+        - read_user
+        - api
+        - read_repository
+      clientId: 99dab54d0ec854381af21eafd0d943133785283e7b24cf105c9dbdb9cd5b1814
+      remotes:
+        - gitlab-api
+      bearerMethod: authorization-header
+      actions:
+        authorization:
+          remote: gitlab-api
+          path: /oauth/authorize
+        exchange:
+          remote: gitlab-api
+          path: /oauth/token
+          overrides:
+            body:
+              grant_type: authorization_code
+              client_secret: gloas-e7158967e888a51ae41252d92cda1cfea759539ee789fd26564ec890716845dd
+        refreshToken:
+          remote: gitlab-api
+          path: /oauth/token
+          overrides:
+            body:
+              grant_type: refresh_token
+              client_secret: gloas-e7158967e888a51ae41252d92cda1cfea759539ee789fd26564ec890716845dd
+        revokeToken:
+          remote: gitlab-api
+          path: /oauth/revoke
+        retrieveProfile:
+          remote: gitlab-api
+          path: /api/v4/user
+          resolvers:
+            id: id
+            displayName: username
+            avatarUrl: avatar_url
+
+permissions:
+  scopes:
+    - read:jira-user
+    - storage:app
+    - read:jira-work
+    - write:jira-work
+    - write:dev-info:jira
+    - write:build-info:jira
+    - write:deployment-info:jira
+    # - manage:app-settings:jira
+  external:
+    fetch:
+      backend:
+        - address: https://gitlab.com
+
+app:
+  runtime:
+    name: nodejs22.x
+  id: ari:cloud:ecosystem::app/b45e6388-7351-4eb2-b15f-4b2b673e90b5

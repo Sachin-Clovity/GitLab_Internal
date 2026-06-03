@@ -1,0 +1,47 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * { box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+}
+
+@layer components {
+  .btn-primary {
+    @apply inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold text-white bg-blue-700 rounded cursor-pointer border-none transition-all hover:bg-blue-600 disabled:bg-gray-300 disabled:cursor-not-allowed;
+  }
+  .btn-subtle {
+    @apply inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-semibold text-blue-700 bg-transparent border border-gray-300 rounded cursor-pointer hover:bg-blue-50;
+  }
+  .card {
+    @apply bg-white border border-gray-200 rounded-lg p-6 mb-5 shadow-sm;
+  }
+  .section-title {
+    @apply text-xs font-bold text-gray-500 uppercase tracking-widest mb-4 mt-0;
+  }
+  .form-input {
+    @apply w-full px-3 py-2 text-sm border-2 border-gray-200 rounded bg-gray-50 text-gray-900 outline-none transition-colors focus:border-blue-500 focus:bg-white;
+  }
+  .pill {
+    @apply inline-block px-2 py-0.5 rounded-full text-xs font-bold tracking-wide;
+  }
+  .nav-tab {
+    @apply px-4 py-2.5 text-sm font-semibold border-b-2 cursor-pointer transition-colors;
+  }
+  .nav-tab-active {
+    @apply border-blue-700 text-blue-700;
+  }
+  .nav-tab-inactive {
+    @apply border-transparent text-gray-500 hover:text-gray-800 hover:border-gray-300;
+  }
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+.animate-spin-slow {
+  animation: spin 1s linear infinite;
+  display: inline-block;
+}
